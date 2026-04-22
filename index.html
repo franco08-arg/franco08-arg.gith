@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Te Amo</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Arial', sans-serif;
+            cursor: pointer;
+        }
+
+        #fondo-animado {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+        }
+
+        .elemento-flotante {
+            position: absolute;
+            user-select: none;
+            white-space: nowrap;
+            will-change: transform; /* Optimiza la animación */
+        }
+
+        .te-amo {
+            color: #ff4d6d;
+            font-weight: bold;
+        }
+
+        .corazon {
+            color: #ff0000;
+            filter: drop-shadow(0 0 5px rgba(255,0,0,0.5));
+        }
+
+        .foto-click {
+            position: absolute;
+            max-width: 180px;
+            max-height: 180px;
+            border: 5px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            border-radius: 10px;
+            z-index: 100;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0) rotate(-5deg);
+            animation: aparecerFoto 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes aparecerFoto {
+            to { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+        }
+
+        #instruccion {
+            position: absolute;
+            top: 20px;
+            width: 100%;
+            text-align: center;
+            color: white;
+            z-index: 200;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px #000;
+        }
+    </style>
+</head>
+<body onclick="manejarClick(event)">
+
+    <div id="instruccion">Toca cualquier parte ❤️</div>
+    <div id="fondo-animado"></div>
+    
+    <audio id="musica-fondo" loop>
+        <source src="TU_ENLACE_AQUI.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // CONFIGURACIÓN DE CANTIDAD (Puedes subir estos números si quieres más)
+        const cantidadTeAmo = 40; 
+        const cantidadCorazones = 40;
+        
+        // REEMPLAZA ESTAS URLS CON TUS FOTOS
+        const imagenesUrls = [
+            'https://cdn.discordapp.com/attachments/1496337108053397566/1496342114659864657/IMG-20240316-WA0063.jpg?ex=69e988b0&is=69e83730&hm=331ed55e45189c140ee811cf268092cc38e8c8fc850068e1fa4c3b47ebb40661&+1',
+            'https://cdn.discordapp.com/attachments/1496337108053397566/1496342114265727096/IMG-20240406-WA0017.jpg?ex=69e988b0&is=69e83730&hm=ab1361a7025aef1ae8130aade044bf2c4e02f3c3b0c213c44ae9cf87519f434c&+2',
+            'https://cdn.discordapp.com/attachments/1496337108053397566/1496348086174486609/IMG_20251206_201251.jpg?ex=69e98e40&is=69e83cc0&hm=e5b159468747e60ccb282f928ac6fee276b51330b7418c53069e6d633581fece&+3',
+            'https://cdn.discordapp.com/attachments/1496337108053397566/1496348086480539799/b7530fc0504e404584c2bdd966f20c08.webp?ex=69e98e40&is=69e83cc0&hm=edb541a6d4c08687139f7eeca1585043102416871c273f4848a339d5ca1082b7&+4',
+            'https://cdn.discordapp.com/attachments/1496337108053397566/1496349029309612202/8098eedd85572cb39873aafb3c2f70e0_0.webp?ex=69e98f21&is=69e83da1&hm=235068648df5e2cffc592732ba657dcafa2117efe796c44448682eb32c95f52a&+5'
+        ];
+        
+        const container = document.getElementById('fondo-animado');
+        const musica = document.getElementById('musica-fondo');
+        const instruccion = document.getElementById('instruccion');
+        let musicaIniciada = false;
+
+        // Generar elementos por toda la pantalla
+        for (let i = 0; i < cantidadTeAmo; i++) {
+            crearElementoFlotante('Te amo', 'te-amo');
+        }
+        for (let i = 0; i < cantidadCorazones; i++) {
+            crearElementoFlotante('❤️', 'corazon');
+        }
+
+        function crearElementoFlotante(texto, claseCss) {
+            const el = document.createElement('span');
+            el.innerText = texto;
+            el.className = `elemento-flotante ${claseCss}`;
+            
+            // Posiciones iniciales aleatorias en todo el ancho y alto
+            el.style.left = Math.random() * 100 + 'vw';
+            el.style.top = Math.random() * 100 + 'vh';
+            el.style.fontSize = (Math.random() * (2.2 - 0.8) + 0.8) + 'rem';
+            el.style.opacity = Math.random() * (0.7 - 0.2) + 0.2;
+            
+            container.appendChild(el);
+            animarConstante(el);
+        }
+
+        function animarConstante(el) {
+            // Movimiento suave y errático por la pantalla
+            const duration = Math.random() * (15000 - 8000) + 8000;
+            
+            // El elemento se moverá a una posición aleatoria lejana
+            const x = (Math.random() - 0.5) * 400; // Se mueve hasta 200px a los lados
+            const y = (Math.random() - 0.5) * 400; // Se mueve hasta 200px arriba/abajo
+
+            el.animate([
+                { transform: 'translate(0, 0)' },
+                { transform: `translate(${x}px, ${y}px)` }
+            ], {
+                duration: duration,
+                iterations: Infinity,
+                direction: 'alternate',
+                easing: 'ease-in-out'
+            });
+        }
+
+        function manejarClick(event) {
+            if (!musicaIniciada) {
+                musica.play().catch(() => {});
+                musicaIniciada = true;
+                instruccion.style.display = 'none';
+            }
+
+            // Crear foto donde se hizo click
+            const img = document.createElement('img');
+            img.src = imagenesUrls[Math.floor(Math.random() * imagenesUrls.length)];
+            img.className = 'foto-click';
+            img.style.left = event.clientX + 'px';
+            img.style.top = event.clientY + 'px';
+            
+            document.body.appendChild(img);
+
+            // La foto desaparece después de 3 segundos para que no se llene tanto
+            setTimeout(() => {
+                img.style.transition = 'opacity 1s, transform 1s';
+                img.style.opacity = '0';
+                img.style.transform = 'translate(-50%, -50%) scale(0.5)';
+                setTimeout(() => img.remove(), 1000);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
